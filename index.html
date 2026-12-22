@@ -66,17 +66,18 @@ function draw() { // define a function called 'draw'
         const height = data[indexal] * (canvas.height/(2*255))*2
         ctx.fillStyle = `hsl(${indexal / data.length * 360 + 5}, 60%, 100%)`;//(idk,dulle,w-b)
         ctx.fillRect(
-            i * barWidth,
+            i * barWidth/2,
             (canvas.height/2 - height/3),
-            barWidth - 1,
+            barWidth/2 - 1,
             height/3
         ); // create one bar!
     }
     for (let w = 1; w < 5; w++) {
         ctx.beginPath();
-        for (let i = 0; i < data.length; i++) {
-            const height = data[i] * (canvas.height/(2*255))*2;
-            const x = i * barWidth;
+        for (let i = 0; i < data.length*2; i++) {
+            const indexal = Math.floor(Math.abs(i-(data.length-0.5)))
+            const height = data[indexal] * (canvas.height/(2*255))*2
+            const x = i * barWidth/2;
             const y = (canvas.height/2) +height/(w*3);
             ctx.lineTo(x, y);
         }

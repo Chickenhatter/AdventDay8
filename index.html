@@ -4,15 +4,102 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Audio Visualizer</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <input type="file" id="file" accept="audio/*">
-    <audio id="audio" controls></audio>
-    <canvas id="canvas" width="800" height="300"></canvas>
+    <div class="flex">
+        <input type="file" id="file" accept="audio/*">
+        <audio id="audio" controls></audio>
+        <div id="extraspace"></div>
+    </div>
+    <canvas id="canvas"></canvas>
 
+
+
+    <script>
+const file = document.getElementById("file");
+const audio = document.getElementById("audio");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let audioCtx;
+let analyzer;
+let data;
+
+file.onchange = () => {
+    if (!file.files.length) return;
+
+    audio.src = URL.createObjectURL(file.files[0]);
+};
+
+audio.onplay = () => { // upon playing the song
+    if (!audioCtx) { // make sure everything is only initialized once
+        audioCtx = new AudioContext(); // if the browser-audio connection doesn't exist, create it!
+
+        const source = audioCtx.createMediaElementSource(audio); // audio source
+        analyzer = audioCtx.createAnalyser();
+
+        source.connect(analyzer); // connect analyzer to the audio 
+        analyzer.connect(audioCtx.destination); // send to your speakers
+
+        analyzer.fftSize = 1024; // scary fast fourier transform, the math that lets this happen
+
+        data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
+
+        //console.log(data);
+        draw();
+    }
+
+    audioCtx.resume();
+};
+
+function draw() { // define a function called 'draw'
+    analyzer.getByteFrequencyData(data);
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
+
+    const barWidth = canvas.width / data.length; // define a bar width
+    ctx.lineWidth = 3
+    ctx.strokeStyle = 'hsl(200, 60%, 100%)'
+    for (let i = 0; i < (data.length*2); i++) { // loop through all frequencies in our data
+        const indexal = Math.floor(Math.abs(i-(data.length-0.5)))
+        const height = data[indexal] * (canvas.height/(2*255))*2
+        ctx.fillStyle = `hsl(${indexal / data.length * 360 + 5}, 60%, 100%)`;//(idk,dulle,w-b)
+        ctx.fillRect(
+            i * barWidth,
+            (canvas.height/2 - height/3),
+            barWidth - 1,
+            height/3
+        ); // create one bar!
+    }
+    for (let w = 1; w < 5; w++) {
+        ctx.beginPath();
+        for (let i = 0; i < data.length; i++) {
+            const height = data[i] * (canvas.height/(2*255))*2;
+            const x = i * barWidth;
+            const y = (canvas.height/2) +height/(w*3);
+            ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+    }
+    requestAnimationFrame(draw);
 
     
-    <script>
+}
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+}
+
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+
+
 
     </script>
 </body>

@@ -1,0 +1,37 @@
+.flex {
+    display: flex;
+    position:fixed;
+    bottom:10px;
+    left:27.5vw;
+    background-color: #fafafa;
+}
+#file {
+    height: 30px;
+    width:10vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #484848;
+}
+#audio{
+    height: 30px;
+    width:25vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#extraspace{
+    background-color: #484848;
+    width:10vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body{
+    background-color: black;
+}
+#canvas{
+    width:100vw;
+    height:100vh;
+} 
